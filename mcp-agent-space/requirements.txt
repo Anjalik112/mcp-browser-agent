@@ -1,0 +1,9 @@
+chromadb==1.5.9
+duckduckgo-mcp-server==0.6.1
+mcp==1.30.0
+onnxruntime==1.23.2
+openai==3.63.0
+openai-agents==0.26.2
+pypdf==7.2.0
+python-dotenv==1.2.4
+mcp-weather-server==0.6.1
