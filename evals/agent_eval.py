@@ -22,10 +22,11 @@ ROOT = Path(__file__).resolve().parents[1]
 AGENT_URL = os.getenv("AGENT_URL", "https://anjalik11-mcp-agent-api.hf.space").rstrip("/")
 OUT = ROOT / "evals" / "agent_results.md"
 
-# question id -> the fact the answer must contain (digits compared without commas)
+# question id -> the fact the answer must contain (any one of the options; digits compared
+# without commas, any kind of space accepted)
 EXPECTED = {
     1: "5", 4: "11:00", 6: "60 days", 13: "14", 16: "5 minutes", 22: "180", 23: "12",
-    30: "6,000", 31: "1,999", 32: "14", 36: "100", 38: "21:00", 40: "9,800", 41: "6", 44: "50,000",
+    30: "6,000", 31: "1,999", 32: "14", 36: "100", 38: "21:00", 40: "9,800", 41: ("6", "six"), 44: "50,000",
 }
 REFUSAL = re.compile(
     r"(don't|do not|does not|doesn't|didn't|did not|isn't|is not|no information|not (?:in|covered|mentioned|"
@@ -41,15 +42,20 @@ def ask(question: str) -> dict:
         return json.loads(resp.read())
 
 
+def _options(expected: str | tuple[str, ...]) -> tuple[str, ...]:
+    return expected if isinstance(expected, tuple) else (expected,)
+
+
 def normalise(text: str) -> str:
-    return text.replace(",", "").lower()
+    # split() also breaks on non-breaking spaces, which models often put in "60\u202fdays"
+    return " ".join(text.split()).replace(",", "").lower()
 
 
 def check_answerable(q: dict, result: dict) -> dict:
     answer = result.get("answer", "")
     sources = {r["source"] for r in q["relevant"]}
     return {
-        "correct": normalise(EXPECTED[q["id"]]) in normalise(answer),
+        "correct": any(normalise(e) in normalise(answer) for e in _options(EXPECTED[q["id"]])),
         "cited": any(s in answer for s in sources),
         "searched": any(step.get("tool") == "search_docs" for step in result.get("steps", [])),
     }
