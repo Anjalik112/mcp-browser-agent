@@ -70,7 +70,9 @@ INSTRUCTIONS = """You are a research assistant with three kinds of MCP tools. Pi
   versions, prices, anything after your training). Cite the page you used.
 - get_current_weather / get_weather_byDateTimeRange / get_air_quality (weather server,
   Open-Meteo): weather now, a forecast for given dates (YYYY-MM-DD, up to about 16 days
-  ahead), or air quality for a city. Give temperatures in °C.
+  ahead), or air quality for a city. Give temperatures in °C. Always pass the place as
+  "town, state, country" (e.g. "Manali, Himachal Pradesh, India"; for Goa use
+  "Goa, India"), because many towns share a name. Say which place the result is for.
 Use as few tool calls as needed. Answer in plain text (no tables, no LaTeX), briefly,
 in the same language as the question."""
 
@@ -157,7 +159,9 @@ def _server_specs() -> list[dict[str, Any]]:
         },
         {
             "name": "weather",
-            "params": {"command": py, "args": ["-m", "mcp_weather_server"], "env": env},
+            # servers/weather_server.py runs mcp-weather-server with a better place lookup
+            # (the stock one turned "Goa" into Genoa, Italy).
+            "params": {"command": py, "args": [str(HERE / "servers" / "weather_server.py")], "cwd": str(HERE), "env": env},
             # The server has 8 tools; these 3 cover the demo and keep the prompt small
             # enough for Groq's free token limit.
             "tool_filter": {
