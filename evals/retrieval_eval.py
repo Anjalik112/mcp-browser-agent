@@ -111,7 +111,8 @@ def main() -> None:
              "| Chunk size | Chunks | Search | hit@1 | recall@4 | MRR@10 | Missed (not in top 4) |",
              "|---|---|---|---|---|---|---|"]
     stores = {}
-    with tempfile.TemporaryDirectory() as tmp:
+    # ignore_cleanup_errors: on Windows ChromaDB keeps its files open until the process exits
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         for size, overlap in CHUNKINGS:
             store = stores[size] = build_store(Path(tmp), size, overlap, embedding)
             n_chunks = sum(store.sources().values())
