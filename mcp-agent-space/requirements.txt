@@ -7,3 +7,6 @@ openai-agents==0.26.2
 pypdf==7.2.0
 python-dotenv==1.2.4
 mcp-weather-server==0.6.1
+holidays==0.107
+mcp-server-time==2026.10.10
+wikipedia-mcp==2.0.1
