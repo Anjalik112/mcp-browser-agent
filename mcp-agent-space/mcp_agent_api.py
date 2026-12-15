@@ -1,12 +1,19 @@
 """Live API for the MCP agent demo.
 
-One agent (OpenAI Agents SDK, running on Groq) uses three MCP servers as its tools,
+One agent (OpenAI Agents SDK, running on Groq) uses seven MCP servers as its tools,
 each started as its own process and spoken to over stdio:
 
   docs-rag    this repo's RAG server (rag_server.py): search_docs, list_sources
   duckduckgo  duckduckgo-mcp-server: search, fetch_content
-  weather     mcp-weather-server (Open-Meteo, no API key): current weather, forecast
-              for a date range, air quality
+  weather     mcp-weather-server (Open-Meteo, no API key) with a better place lookup:
+              current weather, forecast for a date range, air quality
+  currency    servers/currency_server.py (written for this demo, ECB rates, no key)
+  holidays    servers/holidays_server.py (written for this demo, offline India holidays)
+  time        mcp-server-time (official MCP reference server): time zones
+  wikipedia   wikipedia-mcp: article search and short, question-focused summaries
+
+Only the tools each answer needs are exposed (tool_filter), because every tool's schema
+is sent with every request and Groq's free tier limits tokens per minute.
 
 POST /ask {"question": "..."} returns the answer plus a trace of every MCP tool call
 the agent made (server, tool, arguments, result, time), so the page can show which
@@ -69,6 +76,15 @@ INSTRUCTIONS = """You are a research assistant with three kinds of MCP tools. Pi
   returns nothing, say the documents don't contain it; never guess.
 - search / fetch_content (duckduckgo server): live facts from the web (news, latest
   versions, prices, anything after your training). Cite the page you used.
+- search_wikipedia / summarize_article_for_query (wikipedia server): stable background
+  facts (history, definitions, people, places). Use duckduckgo instead for anything
+  recent. Cite the article title.
+- convert_currency (currency server): convert an amount between currencies (INR, USD,
+  GBP, EUR, SGD, AED...) at the latest ECB rate; say the rate's date.
+- get_current_time / convert_time (time server): the time now in a place, or a time
+  converted between zones. Use IANA names like Asia/Kolkata, Europe/London.
+- public_holidays (holidays server): India's public holidays between two dates; add a
+  state code (GA Goa, MH Maharashtra, KA Karnataka...) for state holidays.
 - get_current_weather / get_weather_byDateTimeRange / get_air_quality (weather server,
   Open-Meteo): weather now, a forecast for given dates (YYYY-MM-DD, up to about 16 days
   ahead), or air quality for a city. Give temperatures in °C. Always pass the place as
@@ -88,6 +104,15 @@ def _text_of(result: CallToolResult) -> str:
     return "\n".join(parts)
 
 
+DESCRIPTION_CHARS = 200
+
+
+def _short(description: str | None) -> str:
+    first = (description or "").strip().split("\n\n")[0]
+    first = " ".join(first.split())
+    return first if len(first) <= DESCRIPTION_CHARS else first[: DESCRIPTION_CHARS - 1].rstrip() + "…"
+
+
 class TracedMCPServer(MCPServerStdio):
     """An MCP stdio server that records every tool call and trims long results.
 
@@ -101,11 +126,12 @@ class TracedMCPServer(MCPServerStdio):
 
     async def list_tools(self, run_context=None, agent=None):
         tools = await super().list_tools(run_context, agent)
-        if not self.hidden_args:
-            return tools
         cleaned = []
         for tool in tools:
             tool = copy.deepcopy(tool)
+            # Every tool description is sent with every request; with 7 servers that is
+            # thousands of tokens. The first paragraph (max 200 chars) is enough to pick a tool.
+            tool.description = _short(tool.description)
             props = tool.inputSchema.get("properties", {})
             for arg in self.hidden_args:
                 props.pop(arg, None)
@@ -168,6 +194,25 @@ def _server_specs() -> list[dict[str, Any]]:
             "tool_filter": {
                 "allowed_tool_names": ["get_current_weather", "get_weather_byDateTimeRange", "get_air_quality"]
             },
+        },
+        {
+            "name": "currency",
+            "params": {"command": py, "args": [str(HERE / "servers" / "currency_server.py")], "cwd": str(HERE), "env": env},
+        },
+        {
+            "name": "holidays",
+            "params": {"command": py, "args": [str(HERE / "servers" / "holidays_server.py")], "cwd": str(HERE), "env": env},
+        },
+        {
+            "name": "time",
+            "params": {"command": py, "args": ["-m", "mcp_server_time", "--local-timezone", "Asia/Kolkata"], "env": env},
+        },
+        {
+            "name": "wikipedia",
+            "params": {"command": py, "args": ["-m", "wikipedia_mcp", "--transport", "stdio", "--log-level", "ERROR"],
+                       "env": env},
+            # wikipedia-mcp registers 24 tools (each twice, with and without a prefix); two are enough.
+            "tool_filter": {"allowed_tool_names": ["search_wikipedia", "summarize_article_for_query"]},
         },
     ]
 
