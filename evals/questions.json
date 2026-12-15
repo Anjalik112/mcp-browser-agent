@@ -1,0 +1,485 @@
+[
+ {
+  "id": 1,
+  "question": "How many days of annual leave can I carry into next year?",
+  "relevant": [
+   {
+    "source": "company_handbook.md",
+    "evidence": "Up to 5 unused days can be carried"
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "question": "Do I need a doctor's note if I am sick for three days?",
+  "relevant": [
+   {
+    "source": "company_handbook.md",
+    "evidence": "For more than 2 sick days in a row"
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "question": "How much leave does the non-birthing parent get when a baby is born?",
+  "relevant": [
+   {
+    "source": "company_handbook.md",
+    "evidence": "Non-birthing parents get 4 weeks"
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "question": "What are the core working hours?",
+  "relevant": [
+   {
+    "source": "company_handbook.md",
+    "evidence": "Core hours are 11:00 to 16:00 IST"
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "question": "Can I work from another country for a few weeks?",
+  "relevant": [
+   {
+    "source": "company_handbook.md",
+    "evidence": "limited to 30 days a year"
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "question": "What is the notice period once probation is over?",
+  "relevant": [
+   {
+    "source": "company_handbook.md",
+    "evidence": "After probation the notice period is 60 days"
+   }
+  ]
+ },
+ {
+  "id": 7,
+  "question": "When are salaries paid each month?",
+  "relevant": [
+   {
+    "source": "company_handbook.md",
+    "evidence": "Salaries are paid on the last working day"
+   }
+  ]
+ },
+ {
+  "id": 8,
+  "question": "Do I have to declare a gift from a vendor?",
+  "relevant": [
+   {
+    "source": "company_handbook.md",
+    "evidence": "worth more than INR 2,000 must be declared"
+   }
+  ]
+ },
+ {
+  "id": 9,
+  "question": "How long does the internal committee take to finish a harassment inquiry?",
+  "relevant": [
+   {
+    "source": "company_handbook.md",
+    "evidence": "completes its inquiry within 90 days"
+   }
+  ]
+ },
+ {
+  "id": 10,
+  "question": "In which months do performance reviews happen?",
+  "relevant": [
+   {
+    "source": "company_handbook.md",
+    "evidence": "twice a year, in April and October"
+   }
+  ]
+ },
+ {
+  "id": 11,
+  "question": "How many days of bereavement leave do I get if a parent dies?",
+  "relevant": [
+   {
+    "source": "company_handbook.md",
+    "evidence": "Bereavement leave is 5 paid days"
+   }
+  ]
+ },
+ {
+  "id": 12,
+  "question": "Who handles payroll questions?",
+  "relevant": [
+   {
+    "source": "company_handbook.md",
+    "evidence": "Payroll questions: payroll@example.com"
+   }
+  ]
+ },
+ {
+  "id": 13,
+  "question": "How long must a work password be?",
+  "relevant": [
+   {
+    "source": "it_security_policy.md",
+    "evidence": "at least 14 characters long"
+   }
+  ]
+ },
+ {
+  "id": 14,
+  "question": "Can I copy files to a USB stick?",
+  "relevant": [
+   {
+    "source": "it_security_policy.md",
+    "evidence": "USB storage drives are blocked"
+   }
+  ]
+ },
+ {
+  "id": 15,
+  "question": "What does IT-SEC-07 say about installing new software?",
+  "relevant": [
+   {
+    "source": "it_security_policy.md",
+    "evidence": "reviews new software within 3 working days"
+   }
+  ]
+ },
+ {
+  "id": 16,
+  "question": "After how many minutes must my screen lock automatically?",
+  "relevant": [
+   {
+    "source": "it_security_policy.md",
+    "evidence": "lock automatically after 5 minutes"
+   }
+  ]
+ },
+ {
+  "id": 17,
+  "question": "Can IT erase my personal photos if I use my own phone for work email?",
+  "relevant": [
+   {
+    "source": "it_security_policy.md",
+    "evidence": "never your personal"
+   }
+  ]
+ },
+ {
+  "id": 18,
+  "question": "Which data class do salary details belong to?",
+  "relevant": [
+   {
+    "source": "it_security_policy.md",
+    "evidence": "Confidential: customer data, contracts, pricing and salary"
+   }
+  ]
+ },
+ {
+  "id": 19,
+  "question": "Can I send an encryption key to a colleague by email?",
+  "relevant": [
+   {
+    "source": "it_security_policy.md",
+    "evidence": "Restricted data must never be sent"
+   }
+  ]
+ },
+ {
+  "id": 20,
+  "question": "What should I do before using airport Wi-Fi for work?",
+  "relevant": [
+   {
+    "source": "it_security_policy.md",
+    "evidence": "connect to the VPN before opening"
+   }
+  ]
+ },
+ {
+  "id": 21,
+  "question": "What happens to my laptop's VPN access if I skip security updates for two weeks?",
+  "relevant": [
+   {
+    "source": "it_security_policy.md",
+    "evidence": "more than 14 days behind is blocked from the VPN"
+   }
+  ]
+ },
+ {
+  "id": 22,
+  "question": "What is the hotel limit per night in London?",
+  "relevant": [
+   {
+    "source": "travel_and_expense_policy.md",
+    "evidence": "London: GBP 180"
+   }
+  ]
+ },
+ {
+  "id": 23,
+  "question": "How much is mileage if I drive my own car on a business trip?",
+  "relevant": [
+   {
+    "source": "travel_and_expense_policy.md",
+    "evidence": "mileage is paid at INR 12 per km"
+   }
+  ]
+ },
+ {
+  "id": 24,
+  "question": "Is business class ever allowed?",
+  "relevant": [
+   {
+    "source": "travel_and_expense_policy.md",
+    "evidence": "Business class is only allowed with written approval from the CFO"
+   }
+  ]
+ },
+ {
+  "id": 25,
+  "question": "Are airport lounge visits reimbursed?",
+  "relevant": [
+   {
+    "source": "travel_and_expense_policy.md",
+    "evidence": "airport lounge access"
+   }
+  ]
+ },
+ {
+  "id": 26,
+  "question": "When can I claim laundry during a trip?",
+  "relevant": [
+   {
+    "source": "travel_and_expense_policy.md",
+    "evidence": "Laundry is reimbursed only on trips longer than 5 nights"
+   }
+  ]
+ },
+ {
+  "id": 27,
+  "question": "Who can get a corporate credit card?",
+  "relevant": [
+   {
+    "source": "travel_and_expense_policy.md",
+    "evidence": "travel more than 4 times a quarter"
+   }
+  ]
+ },
+ {
+  "id": 28,
+  "question": "How is the daily allowance counted on the day I fly home?",
+  "relevant": [
+   {
+    "source": "travel_and_expense_policy.md",
+    "evidence": "count as half days"
+   }
+  ]
+ },
+ {
+  "id": 29,
+  "question": "What does FIN-TRV-03 say about visa fees?",
+  "relevant": [
+   {
+    "source": "travel_and_expense_policy.md",
+    "evidence": "Visa fees and the cost of the photos"
+   }
+  ]
+ },
+ {
+  "id": 30,
+  "question": "What is the hotel limit per night in Pune?",
+  "relevant": [
+   {
+    "source": "company_handbook.md",
+    "evidence": "up to INR 6,000 per night in metro cities"
+   },
+   {
+    "source": "travel_and_expense_policy.md",
+    "evidence": "up to INR 6,000 per night in metro"
+   }
+  ]
+ },
+ {
+  "id": 31,
+  "question": "How much does the Ledgerly Growth plan cost?",
+  "relevant": [
+   {
+    "source": "ledgerly_product_faq.md",
+    "evidence": "Growth: INR 1,999 per month"
+   }
+  ]
+ },
+ {
+  "id": 32,
+  "question": "How long is the free trial?",
+  "relevant": [
+   {
+    "source": "ledgerly_product_faq.md",
+    "evidence": "14-day free trial"
+   }
+  ]
+ },
+ {
+  "id": 33,
+  "question": "Can Ledgerly create e-invoices with an IRN?",
+  "relevant": [
+   {
+    "source": "ledgerly_product_faq.md",
+    "evidence": "generates the IRN and QR code"
+   }
+  ]
+ },
+ {
+  "id": 34,
+  "question": "Can I move my invoices into Tally?",
+  "relevant": [
+   {
+    "source": "ledgerly_product_faq.md",
+    "evidence": "a format that Tally can import"
+   }
+  ]
+ },
+ {
+  "id": 35,
+  "question": "Where are customers' invoices stored?",
+  "relevant": [
+   {
+    "source": "ledgerly_product_faq.md",
+    "evidence": "data centres in India (Mumbai region)"
+   }
+  ]
+ },
+ {
+  "id": 36,
+  "question": "What is the API rate limit?",
+  "relevant": [
+   {
+    "source": "ledgerly_product_faq.md",
+    "evidence": "100 requests per minute per account"
+   }
+  ]
+ },
+ {
+  "id": 37,
+  "question": "Do I get my money back if I cancel a yearly plan after two weeks?",
+  "relevant": [
+   {
+    "source": "ledgerly_product_faq.md",
+    "evidence": "within the first 30 days get a pro-rata refund"
+   }
+  ]
+ },
+ {
+  "id": 38,
+  "question": "What time is customer support open?",
+  "relevant": [
+   {
+    "source": "ledgerly_product_faq.md",
+    "evidence": "9:00 to 21:00 IST, Monday to Saturday"
+   }
+  ]
+ },
+ {
+  "id": 39,
+  "question": "When are payment reminders sent?",
+  "relevant": [
+   {
+    "source": "ledgerly_product_faq.md",
+    "evidence": "3 days before the due date"
+   }
+  ]
+ },
+ {
+  "id": 40,
+  "question": "How much is deducted for adding my parents to health insurance?",
+  "relevant": [
+   {
+    "source": "benefits_guide.pdf",
+    "evidence": "INR 9,800 per parent per year"
+   }
+  ]
+ },
+ {
+  "id": 41,
+  "question": "How many free counselling sessions do I get?",
+  "relevant": [
+   {
+    "source": "benefits_guide.pdf",
+    "evidence": "up to 6 free, confidential counselling sessions"
+   }
+  ]
+ },
+ {
+  "id": 42,
+  "question": "How much does life insurance pay out?",
+  "relevant": [
+   {
+    "source": "benefits_guide.pdf",
+    "evidence": "3 times your annual fixed pay"
+   }
+  ]
+ },
+ {
+  "id": 43,
+  "question": "How much is loaded on the meal card each month?",
+  "relevant": [
+   {
+    "source": "benefits_guide.pdf",
+    "evidence": "INR 2,200 a month"
+   }
+  ]
+ },
+ {
+  "id": 44,
+  "question": "What bonus do I get if a friend I referred joins?",
+  "relevant": [
+   {
+    "source": "benefits_guide.pdf",
+    "evidence": "referral bonus of INR 50,000"
+   }
+  ]
+ },
+ {
+  "id": 45,
+  "question": "What is the yearly wellness allowance?",
+  "relevant": [
+   {
+    "source": "company_handbook.md",
+    "evidence": "wellness allowance is INR 12,000"
+   },
+   {
+    "source": "benefits_guide.pdf",
+    "evidence": "up to INR 12,000 per year"
+   }
+  ]
+ },
+ {
+  "id": 46,
+  "question": "What is the company's stock price today?",
+  "relevant": []
+ },
+ {
+  "id": 47,
+  "question": "How many vacation days do employees in the London office get?",
+  "relevant": []
+ },
+ {
+  "id": 48,
+  "question": "Does Ledgerly integrate with SAP?",
+  "relevant": []
+ },
+ {
+  "id": 49,
+  "question": "What is the dress code for client meetings?",
+  "relevant": []
+ },
+ {
+  "id": 50,
+  "question": "Who won the company hackathon last year?",
+  "relevant": []
+ }
+]

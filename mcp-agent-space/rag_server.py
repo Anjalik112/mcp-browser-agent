@@ -19,7 +19,8 @@ mcp = FastMCP(
     name="docs-rag",
     instructions=(
         "Search the user's ingested documents. Call search_docs before answering "
-        "questions about them, and cite the source file of each fact."
+        "questions about them, and cite each fact as [file › section]. If search_docs "
+        "returns nothing, say the documents don't cover the question."
     ),
 )
 
@@ -45,10 +46,11 @@ def ingest_folder(folder: str) -> dict[str, int]:
 
 @mcp.tool()
 def search_docs(query: str, k: int = 4) -> list[dict]:
-    """Semantic search over ingested documents.
+    """Search the ingested documents (hybrid: keyword BM25 + MiniLM vectors).
 
-    Returns up to k chunks with their source file, chunk number and
-    cosine-similarity score (higher is closer).
+    Returns up to k chunks with their source file, section heading, chunk number
+    and cosine-similarity score (higher is closer). Chunks below the minimum
+    score are left out, so an empty list means nothing relevant was found.
     """
     return store().search(query, k)
 

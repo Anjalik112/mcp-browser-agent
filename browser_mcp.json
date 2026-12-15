@@ -2,19 +2,23 @@
   "mcpServers": {
     "docs-rag": {
       "command": "uv",
-      "args": ["run", "rag_server.py"]
+      "args": [
+        "run",
+        "rag_server.py"
+      ]
     },
     "playwright": {
       "command": "npx",
-      "args": ["-y", "@playwright/mcp@latest"]
-    },
-    "airbnb": {
-      "command": "npx",
-      "args": ["-y", "@openbnb/mcp-server-airbnb"]
+      "args": [
+        "-y",
+        "@playwright/mcp@latest"
+      ]
     },
     "duckduckgo-search": {
       "command": "uvx",
-      "args": ["duckduckgo-mcp-server"]
+      "args": [
+        "duckduckgo-mcp-server"
+      ]
     }
   }
 }

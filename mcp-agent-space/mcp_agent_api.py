@@ -61,11 +61,12 @@ ALLOWED_ORIGINS = [
 ]
 
 INSTRUCTIONS = """You are a research assistant with three kinds of MCP tools. Pick the right one:
-- search_docs / list_sources (docs-rag server): the company handbook and other ingested
-  documents. For ANY question about policies, leave, hours, laptops, people or company
-  rules, call search_docs first and answer only from the returned chunks, citing the
-  source file like [company_handbook.md]. If nothing relevant comes back, say the
-  documents don't contain it.
+- search_docs / list_sources (docs-rag server): the company handbook, the IT security
+  and travel policies, the benefits guide and the Ledgerly product FAQ. For ANY question
+  about policies, leave, hours, laptops, travel, benefits, people, company rules or the
+  Ledgerly product, call search_docs first and answer only from the returned chunks,
+  citing file and section like [company_handbook.md › Leave policy]. If search_docs
+  returns nothing, say the documents don't contain it; never guess.
 - search / fetch_content (duckduckgo server): live facts from the web (news, latest
   versions, prices, anything after your training). Cite the page you used.
 - get_current_weather / get_weather_byDateTimeRange / get_air_quality (weather server,

@@ -6,7 +6,7 @@ Two agent versions are included:
 
 | App | Framework | MCP servers it uses | Memory |
 | --- | --- | --- | --- |
-| `app.py` | mcp-use + LangChain (Groq) | docs-rag, Playwright, DuckDuckGo, Airbnb | Built-in conversation memory |
+| `app.py` | mcp-use + LangChain (Groq) | docs-rag, Playwright, DuckDuckGo | Built-in conversation memory |
 | `agents_sdk_app.py` | OpenAI Agents SDK (Groq via OpenAI-compatible API) | docs-rag, Playwright | SQLite session |
 
 Both run on **Groq's free tier** (`openai/gpt-oss-120b`), so no paid API key is needed.
@@ -24,8 +24,7 @@ flowchart LR
     A1 -- stdio --> P[Playwright MCP]
     A2 -- stdio --> P
     A1 -- stdio --> D[DuckDuckGo MCP]
-    A1 -- stdio --> B[Airbnb MCP]
-    R --> C[(ChromaDB<br/>vector store)]
+    R --> C[(ChromaDB vectors<br/>+ BM25 keyword index)]
 ```
 
 ## The RAG MCP server (`rag_server.py`)
@@ -34,17 +33,22 @@ Built with FastMCP (official MCP Python SDK). It exposes three tools:
 
 | Tool | What it does |
 | --- | --- |
-| `ingest_folder(folder)` | Loads `.txt`, `.md` and `.pdf` files, splits them into overlapping chunks (800 chars, 120 overlap, sentence-aware), embeds them and stores them in ChromaDB |
-| `search_docs(query, k)` | Semantic search; returns the top-k chunks with source file and cosine-similarity score |
+| `ingest_folder(folder)` | Loads `.txt`, `.md` and `.pdf` files, splits each section into overlapping chunks (800 chars, 120 overlap, sentence-aware), embeds them and stores them in ChromaDB with their section heading |
+| `search_docs(query, k)` | Hybrid search; returns the top-k chunks with source file, section and cosine-similarity score, or nothing if no chunk is similar enough |
 | `list_sources()` | Lists ingested files and their chunk counts |
 
-Embeddings use ChromaDB's default local model (all-MiniLM-L6-v2, downloaded once, free). Re-ingesting a file does not create duplicates.
+How search works:
+
+- **Hybrid retrieval.** Vector search (ChromaDB's local all-MiniLM-L6-v2, free, on CPU) finds passages with the same meaning; a BM25 keyword index (`rag/bm25.py`) finds passages with the same words, which matters for policy codes, product names and numbers. The two top-20 lists are merged with reciprocal rank fusion. `RAG_SEARCH_MODE=vector|bm25|hybrid` switches modes.
+- **Section citations.** Markdown headings (and numbered headings in PDFs) are stored with each chunk, and no chunk spans two sections, so answers cite `[company_handbook.md › Leave policy › Sick leave]` instead of just a file.
+- **Minimum score.** Chunks below a cosine similarity of `RAG_MIN_SCORE` (default 0.2) are dropped, so a question the documents can't answer returns nothing instead of the least-bad chunk.
+- **Re-ingesting replaces a file's chunks.** A file's old chunks are deleted before the new ones are written. Earlier versions upserted by an ID that included the chunk's text, so editing a policy left the outdated chunks searchable next to the new ones (a stale-data bug, now covered by a regression test).
 
 It runs over **stdio** (for agents and Claude Desktop) or **SSE**: `uv run rag_server.py --sse`.
 
 ## Setup
 
-Requirements: [uv](https://docs.astral.sh/uv/), Node.js (for the Playwright and Airbnb servers), a free [Groq API key](https://console.groq.com/keys).
+Requirements: [uv](https://docs.astral.sh/uv/), Node.js (for the Playwright server), a free [Groq API key](https://console.groq.com/keys).
 
 ```bash
 uv sync
@@ -55,7 +59,7 @@ npx playwright install chromium
 ## Run
 
 ```bash
-# mcp-use agent (all four MCP servers)
+# mcp-use agent (all three MCP servers)
 uv run app.py
 
 # OpenAI Agents SDK agent (RAG + browser)
@@ -81,7 +85,18 @@ Set `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY` and `LANGSMITH_PROJECT` in `.e
 uv run pytest
 ```
 
-Tests cover chunking and the ChromaDB store (ingest, search, de-duplication) and run offline with a stub embedding function.
+Tests cover chunking and section headings, the store (ingest, search modes, minimum score, the stale-chunk regression), BM25 and rank fusion, and the eval files. They run offline with a stub embedding function.
+
+## Evaluation
+
+The test corpus in `sample_docs/` is five overlapping documents (all made up): the company handbook, an IT security policy, a travel and expense policy, a product FAQ and a benefits guide (PDF). Several facts appear in two of them, so search has to pick the right passage among near-duplicates.
+
+```bash
+uv run python -m evals.retrieval_eval   # 45 questions x 3 chunk sizes x 3 search modes (free, local)
+uv run python -m evals.agent_eval       # 20 questions through the live agent (uses Groq's free tier)
+```
+
+`evals/questions.json` lists, for each question, the file and an evidence phrase that answers it; a retrieved chunk counts as correct when it comes from that file and contains the phrase. It also has 5 questions the documents can't answer.
 
 ## Use the RAG server in Claude Desktop
 
@@ -105,8 +120,11 @@ app.py               mcp-use agent with memory (LangChain + Groq)
 agents_sdk_app.py    OpenAI Agents SDK agent using MCP servers
 rag_server.py        RAG MCP server (ingest, search, list sources)
 rag/chunking.py      file loading (txt, md, pdf) and chunking
-rag/store.py         ChromaDB document store
+rag/store.py         ChromaDB document store: ingest, hybrid search, minimum score
+rag/bm25.py          BM25 keyword index and reciprocal rank fusion
+evals/               retrieval eval, agent end-to-end check, questions
+tools/               builds the sample PDF (benefits_guide.pdf)
 browser_mcp.json     MCP server config for app.py
-sample_docs/         example documents to try ingestion
+sample_docs/         five example documents (4 markdown, 1 PDF) used by the evals
 tests/               pytest unit tests
 ```
