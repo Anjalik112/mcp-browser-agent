@@ -41,7 +41,7 @@ How search works:
 
 - **Hybrid retrieval.** Vector search (ChromaDB's local all-MiniLM-L6-v2, free, on CPU) finds passages with the same meaning; a BM25 keyword index (`rag/bm25.py`) finds passages with the same words, which matters for policy codes, product names and numbers. The two top-20 lists are merged with reciprocal rank fusion. `RAG_SEARCH_MODE=vector|bm25|hybrid` switches modes.
 - **Section citations.** Markdown headings (and numbered headings in PDFs) are stored with each chunk, and no chunk spans two sections, so answers cite `[company_handbook.md › Leave policy › Sick leave]` instead of just a file.
-- **Minimum score.** Chunks below a cosine similarity of `RAG_MIN_SCORE` (default 0.2) are dropped, so a question the documents can't answer returns nothing instead of the least-bad chunk.
+- **Minimum score.** Chunks below a cosine similarity of `RAG_MIN_SCORE` (default 0.3, chosen from the eval below) are dropped, so a question the documents can't answer returns nothing instead of the least-bad chunk.
 - **Re-ingesting replaces a file's chunks.** A file's old chunks are deleted before the new ones are written. Earlier versions upserted by an ID that included the chunk's text, so editing a policy left the outdated chunks searchable next to the new ones (a stale-data bug, now covered by a regression test).
 
 It runs over **stdio** (for agents and Claude Desktop) or **SSE**: `uv run rag_server.py --sse`.
@@ -97,6 +97,40 @@ uv run python -m evals.agent_eval       # 20 questions through the live agent (u
 ```
 
 `evals/questions.json` lists, for each question, the file and an evidence phrase that answers it; a retrieved chunk counts as correct when it comes from that file and contains the phrase. It also has 5 questions the documents can't answer.
+
+### Results
+
+Chunk size 800 (the default), 45 answerable questions ([all chunk sizes](evals/retrieval_results.md)):
+
+| Search | hit@1 | recall@4 | MRR@10 |
+| --- | --- | --- | --- |
+| Vector (MiniLM), the baseline | 84% | 98% | 0.911 |
+| BM25 keywords only | 80% | 96% | 0.865 |
+| **Hybrid (BM25 + vector, reciprocal rank fusion)** | **87%** | 98% | **0.917** |
+
+What this shows, honestly:
+
+- **Vector search was already strong.** The answer was in the top 4 for 44 of 45 questions, so there was little room for hybrid search to improve recall.
+- **Hybrid search put one more correct passage first** (84% → 87% hit@1, higher MRR) and is the default. That is one question out of 45: a small gain, not a big one. At chunk size 300 it lost two questions from the top 4 (recall@4 100% → 96%).
+- **Keywords alone were worst,** although the questions were written by the same person as the documents.
+- **Chunk size hardly mattered.** Chunks never cross a section, and most sections are shorter than 1,500 characters, so 800 and 1,500 produce almost the same chunks.
+
+Choosing the minimum score (chunk size 800, hybrid):
+
+| Min cosine score | Answerable: answer in top 4 | Unanswerable: nothing returned |
+| --- | --- | --- |
+| 0.2 | 98% | 0% |
+| **0.3 (default)** | 96% | 60% |
+| 0.4 | 96% | 60% |
+
+At 0.2 the filter never removed anything, so every unanswerable question still got a passage; at 0.3, three of the five came back empty, at the cost of one answerable question.
+
+### Limitations
+
+- Small corpus: 5 made-up documents, 75 chunks. Real document sets are larger and messier.
+- I wrote both the documents and the questions, so the questions share the documents' vocabulary more than real users' questions would.
+- 45 questions and only 5 unanswerable ones: one question is about 2 percentage points, so small differences are within noise.
+- One embedding model (all-MiniLM-L6-v2) and no reranker were tested.
 
 ## Use the RAG server in Claude Desktop
 
