@@ -141,6 +141,18 @@ Choosing the minimum score (chunk size 800, hybrid):
 
 At 0.2 the filter never removed anything, so every unanswerable question still got a passage; at 0.3, three of the five came back empty, at the cost of one answerable question.
 
+### Agent end-to-end check
+
+20 questions through the live agent (7 MCP servers, gpt-oss-120b on Groq); [full table](evals/agent_results.md):
+
+| | Result |
+| --- | --- |
+| Answerable questions answered correctly | **14 / 15** |
+| ...citing the right file | 15 / 15 |
+| Unanswerable questions declined instead of guessed | **4 / 5** |
+
+The two failures are the interesting part. For #31 retrieval missed the pricing passage (hybrid search misses it in the retrieval eval too) and the model **invented a price and a section name**. For #47 it applied an India-only policy to a "London office". The next step is to check citations in code before an answer is shown: the cited section must exist, and the stated figure must appear in a retrieved passage.
+
 ### Limitations
 
 - Small corpus: 5 made-up documents, 75 chunks. Real document sets are larger and messier.
