@@ -27,6 +27,22 @@ flowchart LR
     R --> C[(ChromaDB vectors<br/>+ BM25 keyword index)]
 ```
 
+## Live demo API (`mcp-agent-space/`)
+
+The version behind the [portfolio demo](https://anjalik112.github.io/#lab-mcp) runs on a Hugging Face Space: one agent (OpenAI Agents SDK, Groq) with **seven MCP servers**, so a single question can use several of them ("What's the London hotel limit in rupees, and what time is it there now?" uses docs-rag, currency and time).
+
+| Server | Source | Tools exposed |
+| --- | --- | --- |
+| docs-rag | this repo's `rag_server.py` | `search_docs`, `list_sources` |
+| duckduckgo | `duckduckgo-mcp-server` | `search`, `fetch_content` |
+| weather | `mcp-weather-server` via `servers/weather_server.py` (fixes "Goa" resolving to Genoa) | current weather, forecast, air quality |
+| currency | `servers/currency_server.py`, written for this project (ECB rates, no key) | `convert_currency` |
+| holidays | `servers/holidays_server.py`, written for this project (offline) | `public_holidays` |
+| time | `mcp-server-time` (official MCP reference server) | `get_current_time`, `convert_time` |
+| wikipedia | `wikipedia-mcp` | `search_wikipedia`, `summarize_article_for_query` |
+
+Wikipedia's server alone registers 24 tools, and every tool's schema is sent with every request, so the API exposes only the tools above and trims each description to its first paragraph. Seven servers cost about as many prompt tokens as the original three did.
+
 ## The RAG MCP server (`rag_server.py`)
 
 Built with FastMCP (official MCP Python SDK). It exposes three tools:
@@ -85,7 +101,7 @@ Set `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY` and `LANGSMITH_PROJECT` in `.e
 uv run pytest
 ```
 
-Tests cover chunking and section headings, the store (ingest, search modes, minimum score, the stale-chunk regression), BM25 and rank fusion, and the eval files. They run offline with a stub embedding function.
+Tests cover chunking and section headings, the store (ingest, search modes, minimum score, the stale-chunk regression), BM25 and rank fusion, the eval files, and the currency and holidays servers. They run offline with a stub embedding function.
 
 ## Evaluation
 
