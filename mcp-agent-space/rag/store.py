@@ -38,7 +38,9 @@ class DocStore:
             raise ValueError(f"search_mode must be one of {SEARCH_MODES}")
         # Hits whose cosine similarity is below this are dropped, so a question the
         # documents can't answer returns nothing instead of the "least bad" chunk.
-        self.min_score = float(os.getenv("RAG_MIN_SCORE", "0.2")) if min_score is None else min_score
+        # 0.3 from evals/retrieval_results.md: at 0.2 no unanswerable question came back
+        # empty; at 0.3 three of five did, and one of 45 answerable questions was lost.
+        self.min_score = float(os.getenv("RAG_MIN_SCORE", "0.3")) if min_score is None else min_score
         self._bm25: tuple[BM25, list[str], list[str], list[dict]] | None = None
 
     def ingest_file(self, path: Path, chunk_size: int = 800, overlap: int = 120) -> int:
