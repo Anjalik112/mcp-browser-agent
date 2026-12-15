@@ -9,7 +9,7 @@ python_version: "3.10"
 app_file: app.py
 pinned: false
 license: mit
-short_description: Agent using 7 MCP servers: RAG, web, weather, currency, time
+short_description: Agent with 7 MCP servers incl. RAG, weather and currency
 ---
 
 Backend for the MCP agent demo on [anjalik112.github.io](https://anjalik112.github.io/#lab-mcp).
