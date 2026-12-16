@@ -128,6 +128,7 @@ What this shows, honestly:
 
 - **Vector search was already strong.** The answer was in the top 4 for 44 of 45 questions, so there was little room for hybrid search to improve recall.
 - **Hybrid search put one more correct passage first** (84% → 87% hit@1, higher MRR) and is the default. That is one question out of 45: a small gain, not a big one. At chunk size 300 it lost two questions from the top 4 (recall@4 100% → 96%).
+- **Why hybrid, when vector search at chunk size 300 reached 100% recall@4?** Hybrid ranked the right passage *first* more often (hit@1, MRR), which is the passage the model is most likely to rely on. Hybrid also handles exact codes such as `IT-SEC-07` that embeddings blur. On this small corpus the difference is one or two questions either way, so the honest summary is: hybrid is a reasonable default, not a proven win.
 - **Keywords alone were worst,** although the questions were written by the same person as the documents.
 - **Chunk size hardly mattered.** Chunks never cross a section, and most sections are shorter than 1,500 characters, so 800 and 1,500 produce almost the same chunks.
 
@@ -141,9 +142,9 @@ Choosing the minimum score (chunk size 800, hybrid):
 
 At 0.2 the filter never removed anything, so every unanswerable question still got a passage; at 0.3, three of the five came back empty, at the cost of one answerable question.
 
-### Agent end-to-end check
+### Agent smoke test (20 questions)
 
-20 questions through the live agent (7 MCP servers, gpt-oss-120b on Groq); [full table](evals/agent_results.md):
+A smoke test, not a full evaluation: 20 questions through the live agent (7 MCP servers, gpt-oss-120b on Groq); [full table](evals/agent_results.md). With samples this small the 95% intervals are wide: 14/15 is 70–99%, 4/5 is 38–96%.
 
 | | Result |
 | --- | --- |
@@ -159,6 +160,7 @@ The two failures are the interesting part. For #31 retrieval missed the pricing 
 - I wrote both the documents and the questions, so the questions share the documents' vocabulary more than real users' questions would.
 - 45 questions and only 5 unanswerable ones: one question is about 2 percentage points, so small differences are within noise.
 - One embedding model (all-MiniLM-L6-v2) and no reranker were tested.
+- **This retrieval test is easy:** about 3,900 words in 75 chunks, with questions written from the documents. The next step is a harder corpus (hundreds of real PDFs with tables), harder questions (multi-step, near-duplicate sections, edited documents) and a reranker.
 
 ## Use the RAG server in Claude Desktop
 
